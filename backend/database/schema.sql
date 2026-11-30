@@ -1,0 +1,85 @@
+CREATE DATABASE IF NOT EXISTS smartstock_rwanda
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE smartstock_rwanda;
+
+CREATE TABLE users (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE shops (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  shop_name VARCHAR(160) NOT NULL,
+  location VARCHAR(160) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE shop_users (
+  shop_id BIGINT UNSIGNED NOT NULL,
+  user_id BIGINT UNSIGNED NOT NULL,
+  role ENUM('owner','employee') NOT NULL DEFAULT 'owner',
+  PRIMARY KEY (shop_id, user_id),
+  CONSTRAINT fk_shop_users_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE,
+  CONSTRAINT fk_shop_users_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE api_tokens (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_tokens_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_tokens_expiry (expires_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE products (
+  id CHAR(36) NOT NULL,
+  shop_id BIGINT UNSIGNED NOT NULL,
+  name VARCHAR(160) NOT NULL,
+  quantity INT UNSIGNED NOT NULL DEFAULT 0,
+  minimum_stock INT UNSIGNED NOT NULL DEFAULT 0,
+  unit_cost BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  selling_price BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  supplier VARCHAR(160) NOT NULL DEFAULT '',
+  expiry_date DATE NULL,
+  stocked_at BIGINT NOT NULL DEFAULT 0,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  unit VARCHAR(40) NOT NULL DEFAULT 'pieces',
+  market_price BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  demand_14 INT UNSIGNED NOT NULL DEFAULT 0,
+  client_updated_at BIGINT NOT NULL DEFAULT 0,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (shop_id, id),
+  CONSTRAINT fk_products_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE,
+  INDEX idx_products_name (shop_id, name)
+) ENGINE=InnoDB;
+
+CREATE TABLE transactions (
+  id CHAR(36) NOT NULL,
+  shop_id BIGINT UNSIGNED NOT NULL,
+  kind VARCHAR(24) NOT NULL,
+  product_id CHAR(36) NOT NULL DEFAULT '',
+  product_name VARCHAR(160) NOT NULL DEFAULT '',
+  quantity INT NOT NULL DEFAULT 0,
+  amount BIGINT NOT NULL DEFAULT 0,
+  cost BIGINT NOT NULL DEFAULT 0,
+  unit VARCHAR(40) NOT NULL DEFAULT 'units',
+  occurred_at BIGINT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (shop_id, id),
+  CONSTRAINT fk_transactions_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE,
+  INDEX idx_transactions_time (shop_id, occurred_at),
+  INDEX idx_transactions_product (shop_id, product_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE shop_settings (
+  shop_id BIGINT UNSIGNED PRIMARY KEY,
+  starting_capital BIGINT NOT NULL DEFAULT 0,
+  purchasing_budget BIGINT NOT NULL DEFAULT 0,
+  CONSTRAINT fk_settings_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
