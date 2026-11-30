@@ -4,7 +4,7 @@ Android stock and sales manager for independent neighbourhood shops. The app kee
 
 ## Run the Android app
 
-Open this folder in Android Studio and run the `app` configuration on an Android emulator or device. Emulator API calls use `http://10.0.2.2` to reach the development computer. For the backend setup and physical-device URL, see [backend/README.md](backend/README.md).
+Open this folder in Android Studio and run the `app` configuration on an Android emulator or device. Emulator API calls use `smartstock.atwebpages.com` to reach the development computer. For the backend setup and physical-device URL, see [backend/README.md](backend/README.md).
 
 In the app, open **More → MySQL database account**, create the shop owner account or sign in, then choose **Sync now**. Existing local records are kept and merged with the server copy by product update time and transaction ID.
 
