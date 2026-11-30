@@ -8,7 +8,7 @@ The Android app stays usable offline and stores its working copy on the device. 
 2. Import `database/schema.sql` in phpMyAdmin or run it with the MySQL client.
 3. Copy `api/config.example.php` to `api/config.php`, then set the database user and password. Create a dedicated MySQL user and grant it access only to `smartstock_rwanda`.
 4. Place the `backend` folder under the Apache document root, for example `C:\xampp\htdocs\smartstock\backend`.
-5. For Android Emulator, the default API base address is `http://10.0.2.2/smartstock/backend/api/`. For a physical phone, set the base address to the computer's LAN IP, for example `http://192.168.1.20/smartstock/backend/api/`.
+5. For Android Emulator, the default API base address is `http://smartstock.atwebpages.com/backend/api/`. For a physical phone, set the base address to the computer's LAN IP, for example `http://192.168.1.20/smartstock/backend/api/`.
 6. To override the address, add `SMARTSTOCK_API_BASE_URL=http://YOUR_HOST/smartstock/backend/api/` to the project's ignored `local.properties`, then rebuild. Do not use `localhost` from a phone or emulator.
 7. Open the app, tap **Next**, then create an owner account or sign in. After authentication, use **Sync now** from the account/sync area. Inventory actions also save locally and start synchronization when signed in. The first successful sync uploads local inventory; later syncs push local changes and download the shop copy.
 
